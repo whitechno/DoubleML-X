@@ -1,0 +1,21 @@
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "**/*.ipynb",
+    ".ipynb_checkpoints",
+]
+
+target-version = "py314"
+
+[lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "N",
+    "SIM",
+    "NPY"
+]

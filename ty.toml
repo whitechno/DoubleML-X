@@ -1,0 +1,5 @@
+[src]
+exclude = [
+    "**/*.ipynb",
+    ".ipynb_checkpoints",
+]
