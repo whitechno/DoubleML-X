@@ -5,7 +5,7 @@ from sklearn.ensemble import RandomForestRegressor
 
 # Simulate data
 rng: np.random.Generator = np.random.default_rng(42)
-n: int = 10
+n: int = 1000
 
 # Confounders (e.g., education, age)
 X: np.ndarray = rng.standard_normal((n, 3))
@@ -32,6 +32,7 @@ dml_plr: dml.DoubleMLPLR = dml.DoubleMLPLR(data, ml_g, ml_m, n_folds=5)
 dml_plr.fit()
 
 # Results
+print(f"n: {n}")
 print(f"Estimated causal effect: {dml_plr.coef[0]:.3f}")
 print(f"Standard error: {dml_plr.se[0]:.3f}")
 print(
