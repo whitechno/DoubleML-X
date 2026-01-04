@@ -38,6 +38,7 @@ rf_naive.fit(X_with_treatment, outcome)
 
 # Try to extract "treatment effect" using feature importance
 feature_importance = rf_naive.feature_importances_
+print(f"All feature importances: {feature_importance}")
 print(f"Feature importance for treatment: {feature_importance[0]:.4f}")
 print("⚠️  Problem: Feature importance ≠ causal effect!")
 
@@ -63,6 +64,7 @@ lr_naive = LinearRegression()
 lr_naive.fit(X_with_treatment, outcome)
 
 treatment_coef = lr_naive.coef_[0]
+print(f"All coefficients: {lr_naive.coef_}")
 print(f"Estimated treatment coefficient: {treatment_coef:.3f}")
 print(f"Error: {treatment_coef - 2.0:.3f}")
 print("⚠️  Problem: Biased due to confounding!")
@@ -85,6 +87,7 @@ ml_m = RandomForestRegressor(n_estimators=100, random_state=42)
 dml_plr = dml.DoubleMLPLR(data, ml_g, ml_m, n_folds=5)
 dml_plr.fit()
 
+print(dml_plr.summary)
 print(f"Estimated causal effect: {dml_plr.coef[0]:.3f}")
 print(f"Standard error: {dml_plr.se[0]:.3f}")
 print(
