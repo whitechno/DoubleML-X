@@ -2,42 +2,42 @@ import doubleml as dml
 import numpy as np
 import pandas as pd
 from doubleml import DoubleMLData
-from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
-from sklearn.linear_model import Lasso, LassoCV, LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LassoCV, LinearRegression
 
 
-def naive_rf_estimate(X, treatment, outcome):
+def naive_rf_estimate(x, treatment, outcome):
     """Estimate treatment effect using naive RF approach"""
-    X_with_treatment = np.column_stack([treatment, X])
+    x_with_treatment = np.column_stack([treatment, x])
     rf = RandomForestRegressor(n_estimators=100, random_state=42, max_depth=10)
-    rf.fit(X_with_treatment, outcome)
+    rf.fit(x_with_treatment, outcome)
 
-    X_treated = np.column_stack([np.ones(len(X)), X])
-    X_control = np.column_stack([np.zeros(len(X)), X])
-    pred_treated = rf.predict(X_treated)
-    pred_control = rf.predict(X_control)
+    x_treated = np.column_stack([np.ones(len(x)), x])
+    x_control = np.column_stack([np.zeros(len(x)), x])
+    pred_treated = rf.predict(x_treated)
+    pred_control = rf.predict(x_control)
     return np.mean(pred_treated - pred_control)
 
 
-def naive_linear_estimate(X, treatment, outcome):
+def naive_linear_estimate(x, treatment, outcome):
     """Estimate treatment effect using naive linear regression"""
-    X_with_treatment = np.column_stack([treatment, X])
+    x_with_treatment = np.column_stack([treatment, x])
     lr = LinearRegression()
-    lr.fit(X_with_treatment, outcome)
+    lr.fit(x_with_treatment, outcome)
     return lr.coef_[0]
 
 
-def naive_lasso_estimate(X, treatment, outcome):
+def naive_lasso_estimate(x, treatment, outcome):
     """Estimate treatment effect using Lasso regression with CV"""
-    X_with_treatment = np.column_stack([treatment, X])
+    x_with_treatment = np.column_stack([treatment, x])
     lasso = LassoCV(cv=5, random_state=42)
-    lasso.fit(X_with_treatment, outcome)
+    lasso.fit(x_with_treatment, outcome)
     return lasso.coef_[0]
 
 
-def doubleml_estimate(X, treatment, outcome, ml_g, ml_m, model_name=""):
+def doubleml_estimate(x, treatment, outcome, ml_g, ml_m, model_name=""):
     """Estimate treatment effect using DoubleML with specified models"""
-    data = DoubleMLData.from_arrays(x=X, y=outcome, d=treatment)
+    data = DoubleMLData.from_arrays(x=x, y=outcome, d=treatment)
     dml_plr = dml.DoubleMLPLR(data, ml_g, ml_m, n_folds=5)
     dml_plr.fit()
     return dml_plr.coef[0], dml_plr.se[0], model_name
@@ -52,17 +52,17 @@ print("=" * 80)
 print("Setup: Confounders have complex nonlinear effects on both treatment and outcome")
 print()
 
-np.random.seed(42)
+rng = np.random.default_rng(42)
 n = 1000
-X = np.random.randn(n, 5)
+X = rng.standard_normal((n, 5))
 
 # Complex nonlinear confounding
 confounding_effect = (
     np.sin(X[:, 0]) + np.exp(X[:, 1] / 2) + X[:, 2] ** 2 + X[:, 3] * X[:, 4]
 )
 
-treatment = (0.8 * confounding_effect + np.random.randn(n) > 0.5).astype(int)
-outcome = 3.0 * treatment + confounding_effect + np.random.randn(n)
+treatment = (0.8 * confounding_effect + rng.standard_normal(n) > 0.5).astype(int)
+outcome = 3.0 * treatment + confounding_effect + rng.standard_normal(n)
 
 true_effect = 3.0
 
@@ -134,15 +134,15 @@ print("=" * 80)
 print("Setup: 50 confounders, only 500 observations - LINEAR relationships")
 print()
 
-np.random.seed(42)
+rng = np.random.default_rng(42)
 n = 500
 p = 50
-X = np.random.randn(n, p)
+X = rng.standard_normal((n, p))
 
 # Only first 5 confounders matter - LINEAR AND ADDITIVE
 important_confounders = X[:, :5].sum(axis=1)
-treatment = (important_confounders + np.random.randn(n) > 0).astype(int)
-outcome = 2.5 * treatment + important_confounders + np.random.randn(n)
+treatment = (important_confounders + rng.standard_normal(n) > 0).astype(int)
+outcome = 2.5 * treatment + important_confounders + rng.standard_normal(n)
 
 true_effect = 2.5
 
@@ -215,15 +215,15 @@ print("=" * 80)
 print("Setup: Treatment effect varies by subgroup - LINEAR base relationships")
 print()
 
-np.random.seed(42)
+rng = np.random.default_rng(42)
 n = 1000
-X = np.random.randn(n, 4)
+X = rng.standard_normal((n, 4))
 
-# Treatment effect varies with X[:, 0]
-treatment = (X[:, 0] + X[:, 1] + np.random.randn(n) > 0).astype(int)
-# Effect is 2.0 for X[:, 0] < 0 and 4.0 for X[:, 0] >= 0
+# Treatment effect varies with x[:, 0]
+treatment = (X[:, 0] + X[:, 1] + rng.standard_normal(n) > 0).astype(int)
+# Effect is 2.0 for x[:, 0] < 0 and 4.0 for x[:, 0] >= 0
 treatment_effect = np.where(X[:, 0] < 0, 2.0, 4.0)
-outcome = treatment_effect * treatment + X[:, 0] + X[:, 1] + np.random.randn(n)
+outcome = treatment_effect * treatment + X[:, 0] + X[:, 1] + rng.standard_normal(n)
 
 true_avg_effect = 3.0
 
@@ -294,14 +294,14 @@ print("=" * 80)
 print("Setup: Treatment almost deterministic given confounders - LINEAR")
 print()
 
-np.random.seed(42)
+rng = np.random.default_rng(42)
 n = 1000
-X = np.random.randn(n, 3)
+X = rng.standard_normal((n, 3))
 
 # Very strong confounding - treatment almost deterministic - LINEAR
 strong_confounder = 3 * X[:, 0] + 2 * X[:, 1]
-treatment = (strong_confounder + 0.5 * np.random.randn(n) > 0.5).astype(int)
-outcome = 4.0 * treatment + strong_confounder + np.random.randn(n)
+treatment = (strong_confounder + 0.5 * rng.standard_normal(n) > 0.5).astype(int)
+outcome = 4.0 * treatment + strong_confounder + rng.standard_normal(n)
 
 true_effect = 4.0
 

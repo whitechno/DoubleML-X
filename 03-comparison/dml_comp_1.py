@@ -2,8 +2,8 @@ import doubleml as dml
 import numpy as np
 import pandas as pd
 from doubleml import DoubleMLData
-from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
-from sklearn.linear_model import Lasso, LassoCV, LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LassoCV, LinearRegression
 
 
 def naive_rf_estimate(x, treatment, outcome):
@@ -54,17 +54,17 @@ print("=" * 80)
 print("Setup: Confounders have complex nonlinear effects on both treatment and outcome")
 print()
 
-np.random.seed(42)
+rng: np.random.Generator = np.random.default_rng(42)
 n = 1000
-X = np.random.randn(n, 5)
+X = rng.standard_normal((n, 5))
 
 # Complex nonlinear confounding
 confounding_effect = (
     np.sin(X[:, 0]) + np.exp(X[:, 1] / 2) + X[:, 2] ** 2 + X[:, 3] * X[:, 4]
 )
 
-treatment = (0.8 * confounding_effect + np.random.randn(n) > 0.5).astype(int)
-outcome = 3.0 * treatment + confounding_effect + np.random.randn(n)
+treatment = (0.8 * confounding_effect + rng.standard_normal(n) > 0.5).astype(int)
+outcome = 3.0 * treatment + confounding_effect + rng.standard_normal(n)
 
 true_effect = 3.0
 
@@ -108,15 +108,15 @@ print("=" * 80)
 print("Setup: 50 confounders, only 500 observations - requires regularization")
 print()
 
-np.random.seed(42)
+rng: np.random.Generator = np.random.default_rng(42)
 n = 500
 p = 50
-X = np.random.randn(n, p)
+X = rng.standard_normal((n, p))
 
 # Only the first 5 confounders matter, but we don't know which ones
 important_confounders = X[:, :5].sum(axis=1)
-treatment = (important_confounders + np.random.randn(n) > 0).astype(int)
-outcome = 2.5 * treatment + important_confounders + np.random.randn(n)
+treatment = (important_confounders + rng.standard_normal(n) > 0).astype(int)
+outcome = 2.5 * treatment + important_confounders + rng.standard_normal(n)
 
 true_effect = 2.5
 
@@ -161,16 +161,16 @@ print("=" * 80)
 print("Setup: Treatment effect varies by subgroup, but we want average effect")
 print()
 
-np.random.seed(42)
+rng: np.random.Generator = np.random.default_rng(42)
 n = 1000
-X = np.random.randn(n, 4)
+X = rng.standard_normal((n, 4))
 
-# Treatment effect varies with X[:, 0]
-treatment = (X[:, 0] + X[:, 1] + np.random.randn(n) > 0).astype(int)
-# Effect is 2.0 for X[:, 0] < 0 and 4.0 for X[:, 0] >= 0
+# Treatment effect varies with x[:, 0]
+treatment = (X[:, 0] + X[:, 1] + rng.standard_normal(n) > 0).astype(int)
+# Effect is 2.0 for x[:, 0] < 0 and 4.0 for x[:, 0] >= 0
 # Average effect is 3.0
 treatment_effect = np.where(X[:, 0] < 0, 2.0, 4.0)
-outcome = treatment_effect * treatment + X[:, 0] + X[:, 1] + np.random.randn(n)
+outcome = treatment_effect * treatment + X[:, 0] + X[:, 1] + rng.standard_normal(n)
 
 true_avg_effect = 3.0
 
@@ -213,14 +213,14 @@ print("=" * 80)
 print("Setup: Treatment almost deterministic given confounders")
 print()
 
-np.random.seed(42)
+rng: np.random.Generator = np.random.default_rng(42)
 n = 1000
-X = np.random.randn(n, 3)
+X = rng.standard_normal((n, 3))
 
 # Very strong confounding - treatment almost deterministic
 strong_confounder = 3 * X[:, 0] + 2 * X[:, 1]
-treatment = (strong_confounder + 0.5 * np.random.randn(n) > 0.5).astype(int)
-outcome = 4.0 * treatment + strong_confounder + np.random.randn(n)
+treatment = (strong_confounder + 0.5 * rng.standard_normal(n) > 0.5).astype(int)
+outcome = 4.0 * treatment + strong_confounder + rng.standard_normal(n)
 
 true_effect = 4.0
 
@@ -251,7 +251,7 @@ results4 = pd.DataFrame(
 )
 
 print(results4.to_string(index=False))
-print("\nKey Issue: When treatment strongly predicted by X, naive methods struggle")
+print("\nKey Issue: When treatment strongly predicted by x, naive methods struggle")
 print("DoubleML's orthogonalization handles weak overlap better")
 
 # ============================================================================
@@ -272,7 +272,7 @@ DoubleML provides clear advantages in:
 3. HETEROGENEOUS EFFECTS: When treatment effects vary across population,
    naive methods can give misleading averages.
 
-4. WEAK OVERLAP: When treated/control groups have little overlap in X,
+4. WEAK OVERLAP: When treated/control groups have little overlap in x,
    naive methods are unstable. DoubleML's orthogonalization helps.
 
 ADDITIONAL DOUBLEML ADVANTAGES NOT SHOWN:

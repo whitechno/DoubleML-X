@@ -4,8 +4,8 @@ Experiments with DoubleML library
 Setup Python environment with `uv`
 ----------------------------------
 
-Assumes that you have some version of Python3 installed (the more recent the better, but it doesn't matter much).
-We use Python 3.14 here.
+Assumes that you have some version of Python3 installed (the more recent the
+better, but it doesn't matter much). We use Python 3.14 here.
 
 **Install `uv`:**
 ```
@@ -30,14 +30,14 @@ uv pip install jupyter # 1.1.1
 
 **Run Python:**
 ```
-python dml_ex_1.py
+python 01-first-example/dml_ex_1.py
 ```
 
 **Start Jupyter:**
 ```
 jupyter lab
 ```
-and open any notebook. It should be able to run.
+Open and run any notebook.
 
 Optional: `Ruff` and `ty`
 -------------------------

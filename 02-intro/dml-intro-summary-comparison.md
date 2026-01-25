@@ -88,6 +88,10 @@ Now regress the outcome residuals on the treatment residuals:
 Comparison of models on variations of simulated data
 ----------------------------------------------------
 
+We compare the DoubleML estimators to naive linear regression, Lasso regression
+and Random Forest regression for different scenarios of randomly generated data.
+(See [dml_intro_1_sim](dml_intro_1_sim.ipynb) notebook.)
+
 ### Linear confounders
 
 ### Small number of covariates (7)
