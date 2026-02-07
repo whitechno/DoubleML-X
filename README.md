@@ -22,7 +22,7 @@ uv venv --python 3.14
 source .venv/bin/activate
 ```
 
-**Install DoubleML and Jupyter:**
+**Install DoubleML, Jupyter and other packages:**
 ```
 uv pip install DoubleML # 0.11.2
 uv pip install jupyter # 1.1.1
